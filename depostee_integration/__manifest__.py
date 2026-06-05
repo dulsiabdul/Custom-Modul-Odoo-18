@@ -4,6 +4,7 @@
     'category': 'Marketing/Email Marketing',
     'summary': 'Integrasi Odoo dengan Depostee WhatsApp Bot Engine (API & Webhook)',
     'author': 'dulsiabdul',
+    'website': 'https://github.com/dulsiabdul',
     'license': 'LGPL-3',
     'depends': ['base', 'mail', 'contacts','account'],
     'data': [

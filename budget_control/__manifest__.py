@@ -5,7 +5,7 @@
     'category': 'Accounting/Purchase',
     'summary': 'Extend Odoo Analytic Budget with PR, PO, Receipt and Bill budget control',
     'author': 'dulsiabdul',
-    'website': 'https://gitlab.com/dulsiabdul',
+    'website': 'https://github.com/dulsiabdul',
     'license': 'LGPL-3',
     'depends': [
         'account_budget',

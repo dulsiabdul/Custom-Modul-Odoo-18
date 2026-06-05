@@ -14,7 +14,7 @@
         - Tracking status pesan (sent, delivered, read, failed)
     """,
     'author': 'dulsiabdul',
-    'website': 'https://gitlab.com/dulsiabdul',
+    'website': 'https://github.com/dulsiabdul',
     'license': 'OPL-1',
     'depends': [
         'base',
