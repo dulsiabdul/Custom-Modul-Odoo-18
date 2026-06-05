@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View for Bots -->
+    <record id="view_depostee_bot_list" model="ir.ui.view">
+        <field name="name">depostee.bot.list</field>
+        <field name="model">depostee.bot</field>
+        <field name="arch" type="xml">
+            <list string="Bots" decoration-success="authenticated" decoration-danger="not authenticated">
+                <field name="name"/>
+                <field name="bot_id"/>
+                <field name="phone"/>
+                <field name="authenticated"/>
+                <field name="gateway_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ✅ Form View for Bots - CLEAN VERSION (No Credentials Fields) -->
+    <record id="view_depostee_bot_form" model="ir.ui.view">
+        <field name="name">depostee.bot.form</field>
+        <field name="model">depostee.bot</field>
+        <field name="arch" type="xml">
+            <form string="Bot">
+                <header>
+                    <button name="action_provision" string="Provision / Update" type="object" class="oe_highlight"/>
+                    <button name="action_check_status" string="Check Status &amp; QR" type="object"/>
+                    <field name="authenticated" widget="boolean_toggle" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Info">
+                            <field name="name"/>
+                            <field name="bot_id"/>
+                            <field name="phone"/>
+                            <field name="enabled"/>
+                            <field name="gateway_id"/>
+                            <field name="last_status_check"/>
+                        </group>
+                        <group string="Webhook">
+                            <field name="webhook_url" widget="url"/>
+                        </group>
+                    </group>
+
+                    <!-- ✅ INFO NOTE: Credentials managed globally -->
+                    <div class="alert alert-info mt-3" role="alert">
+                        <strong>🔐 Credentials &amp; HMAC Key:</strong> Managed globally in 
+                        <a href="#" class="alert-link" onclick="env.services.action.doAction({type: 'ir.actions.act_window', res_model: 'depostee.config', view_mode: 'form', target: 'new'})">Depostee WA → Configuration</a>.
+                    </div>
+
+                    <group string="QR Code" invisible="not qr_code or authenticated">
+                        <field name="qr_code" widget="image" class="oe_inline"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_depostee_bot" model="ir.actions.act_window">
+        <field name="name">Bots</field>
+        <field name="res_model">depostee.bot</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Depostee bot</p>
+            <p>Provision a bot to start sending and receiving WhatsApp messages.</p>
+        </field>
+    </record>
+</odoo>

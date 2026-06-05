@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ivowaba_broadcast_tree" model="ir.ui.view">
+        <field name="name">ivowaba.broadcast.tree</field>
+        <field name="model">ivowaba.broadcast</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="state"/>
+                <field name="template_id"/>
+                <field name="total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ivowaba_broadcast_form" model="ir.ui.view">
+        <field name="name">ivowaba.broadcast.form</field>
+        <field name="model">ivowaba.broadcast</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send" type="object" string="Send Broadcast" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="template_id"/>
+                        <field name="contact_ids" 
+                                widget="many2many_tags" 
+                                domain="[('is_valid','=',True), ('is_blocked','=',False)]"/>
+                        <field name="state"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ivowaba_broadcast" model="ir.actions.act_window">
+        <field name="name">Broadcast</field>
+        <field name="res_model">ivowaba.broadcast</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_ivowaba_broadcast"
+              name="Broadcast"
+              parent="menu_ivowaba_root"
+              action="action_ivowaba_broadcast"/>
+
+</odoo>

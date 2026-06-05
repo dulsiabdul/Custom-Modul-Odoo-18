@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ivowaba_config_user,ivowaba.config user,model_ivowaba_config,base.group_user,1,0,0,0
+access_ivowaba_config_manager,ivowaba.config manager,model_ivowaba_config,base.group_system,1,1,1,1
+access_ivowaba_message_user,ivowaba.message user,model_ivowaba_message,base.group_user,1,1,1,0
+access_ivowaba_message_manager,ivowaba.message manager,model_ivowaba_message,base.group_system,1,1,1,1
+access_ivowaba_contact_user,ivowaba.contact user,model_ivowaba_contact,base.group_user,1,0,0,0
+access_ivowaba_contact_manager,ivowaba.contact manager,model_ivowaba_contact,base.group_system,1,1,1,1
+access_ivowaba_template_user,ivowaba.template user,model_ivowaba_template,base.group_user,1,0,0,0
+access_ivowaba_template_manager,ivowaba.template manager,model_ivowaba_template,base.group_system,1,1,1,1
+access_ivowaba_wizard_user,ivowaba.send.message.wizard user,model_ivowaba_send_message_wizard,base.group_user,1,1,1,0
+access_ivowaba_broadcast_user,ivowaba.broadcast user,model_ivowaba_broadcast,base.group_user,1,0,0,0
+access_ivowaba_broadcast_manager,ivowaba.broadcast manager,model_ivowaba_broadcast,base.group_system,1,1,1,1
+access_ivowaba_send_wa_wizard_user,ivowaba.send.wa.wizard user,model_ivowaba_send_wa_wizard,base.group_user,1,1,1,0
+access_ivowaba_template_mapping,access_ivowaba_template_mapping,model_ivowaba_template_mapping,base.group_user,1,1,1,1
+access_ivowaba_notification_rule_user,ivowaba.notification.rule user,model_ivowaba_notification_rule,base.group_user,1,0,0,0
+access_ivowaba_notification_rule_manager,ivowaba.notification.rule manager,model_ivowaba_notification_rule,base.group_system,1,1,1,1
+access_ivowaba_ivowaba_sent_notification_user,ivowaba.sent.notification user,model_ivowaba_sent_notification,base.group_user,1,0,0,0
+access_ivowaba_ivowaba_sent_notification_manager,ivowaba.sent.notification manager,model_ivowaba_sent_notification,base.group_system,1,1,1,1
+access_ivowaba_conversation_manager,ivowaba.conversation manager,model_ivowaba_conversation,base.group_system,1,1,1,1
+access_ivowaba_conversation_tag_manager,ivowaba.conversation.tag manager,model_ivowaba_conversation_tag,base.group_system,1,1,1,1

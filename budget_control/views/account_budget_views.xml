@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="isp_account_budget_line_list" model="ir.ui.view">
+        <field name="name">budget.line.list.isp.purchase.control</field>
+        <field name="model">budget.line</field>
+        <field name="arch" type="xml">
+            <list string="Budget Lines - Purchase Control">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="display_name"/>
+                <field name="isp_account_id" string="COA"/>
+                <field name="isp_pr_reserved_count" string="PR Count" sum="PR Count"/>
+                <button name="action_view_isp_pr_reserved_lines" type="object" string="Open PR" class="btn-link" title="Open PR Reserved Lines" invisible="isp_pr_reserved_count == 0"/>
+                <field name="isp_pr_reserved_amount" widget="monetary" options="{'currency_field': 'currency_id'}" sum="PR Reserved"/>
+                <field name="isp_po_committed_count" string="PO Count" sum="PO Count"/>
+                <button name="action_view_isp_po_committed_lines" type="object" string="Open PO" class="btn-link" title="Open PO Reserved Lines" invisible="isp_po_committed_count == 0"/>
+                <field name="isp_po_committed_amount" string="PO Reserved" sum="PO Reserved"/>
+                <field name="isp_received_amount" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Received"/>
+                <field name="isp_bill_actual_amount" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Vendor Bill Actual"/>
+                <field name="isp_budget_reserved_amount" string="Budget Reserve" sum="Budget Reserve"/>
+                <field name="isp_actual_budget_amount" string="Actual Budget" sum="Actual Budget"/>
+                <field name="isp_available_amount" widget="monetary" options="{'currency_field': 'currency_id'}" sum="Available" decoration-danger="isp_available_amount &lt; 0"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="isp_account_budget_line_form" model="ir.ui.view">
+        <field name="name">budget.line.form.isp.purchase.control</field>
+        <field name="model">budget.line</field>
+        <field name="arch" type="xml">
+            <form string="Budget Line - Purchase Control">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_isp_pr_reserved_lines" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="isp_pr_reserved_count" widget="statinfo" string="PR Reserved"/>
+                        </button>
+                        <button name="action_view_isp_po_committed_lines" type="object" class="oe_stat_button" icon="fa-shopping-cart">
+                            <field name="isp_po_committed_count" widget="statinfo" string="PO Committed"/>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="display_name" readonly="1"/>
+                        <field name="isp_account_id"/>
+                    </group>
+                    <group string="Purchase Budget Information">
+                        <field name="isp_pr_reserved_amount" readonly="1"/>
+                        <field name="isp_po_committed_amount" readonly="1"/>
+                        <field name="isp_received_amount" readonly="1"/>
+                        <field name="isp_bill_actual_amount" readonly="1"/>
+                        <field name="isp_budget_reserved_amount" readonly="1"/>
+                        <field name="isp_actual_budget_amount" readonly="1"/>
+                        <field name="isp_available_amount" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="isp_action_budget_line_purchase_control" model="ir.actions.act_window">
+        <field name="name">Budget Lines Purchase Control</field>
+        <field name="res_model">budget.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('budget_analytic_state', 'not in', ['draft', 'revised', 'cancelled'])]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0), 
+            (0, 0, {'view_mode': 'list', 'view_id': ref('isp_account_budget_line_list')}), 
+            (0, 0, {'view_mode': 'form', 'view_id': ref('isp_account_budget_line_form')})
+        ]"/>
+    </record>
+</odoo>

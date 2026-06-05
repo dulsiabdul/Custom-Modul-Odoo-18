@@ -1,0 +1,1 @@
+from . import depostee_setup_wizard

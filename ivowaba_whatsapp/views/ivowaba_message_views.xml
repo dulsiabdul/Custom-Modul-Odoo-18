@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Tree View: Message List -->
+    <record id="view_ivowaba_message_tree" model="ir.ui.view">
+        <field name="name">ivowaba.message.tree</field>
+        <field name="model">ivowaba.message</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date"/>
+                <field name="partner_id"/>
+                <field name="wa_id"/>
+                <field name="direction" widget="badge" 
+                       decoration-info="direction == 'outbound'" 
+                       decoration-success="direction == 'inbound'"/>
+                <field name="message_type"/>
+                <field name="body" optional="hide"/>
+                <field name="status" widget="badge"/>
+                <field name="origin" widget="badge" optional="hide"
+                       decoration-muted="origin == 'manual'"
+                       decoration-primary="origin == 'invoice'"
+                       decoration-warning="origin == 'scheduler'"
+                       decoration-success="origin == 'chat'"/>
+                <field name="reference" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. Form View: Message Detail -->
+    <record id="view_ivowaba_message_form" model="ir.ui.view">
+        <field name="name">ivowaba.message.form</field>
+        <field name="model">ivowaba.message</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <header>
+                        <button name="action_send" string="Send" type="object" class="btn-primary" 
+                                invisible="status != 'draft' or direction != 'outbound'"/>
+                        <field name="status" widget="statusbar" statusbar_visible="draft,sent,delivered,read,failed"/>
+                    </header>
+                    
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_conversation" type="object" 
+                                    class="oe_stat_button" icon="fa-comments" 
+                                    invisible="not conversation_id">
+                                <field name="conversation_id" string="Conversation" invisible="1"/>
+                                <span>Open Chat</span>
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="config_id"/>
+                                <field name="partner_id"/>
+                                <field name="wa_id"/>
+                                <field name="conversation_id" invisible="1"/>
+                                <field name="direction" readonly="1"/>
+                                <field name="origin"/>
+                                <field name="reference"/>
+                            </group>
+                            <group>
+                                <field name="message_type"/>
+                                <field name="api_message_id" invisible="not api_message_id"/>
+                                <field name="sent_timestamp"/>
+                                <field name="delivered_timestamp"/>
+                                <field name="read_timestamp"/>
+                            </group>
+                        </group>
+                        
+                        <notebook>
+                            <page string="Content" invisible="message_type not in ('text','template')">
+                                <field name="body" placeholder="Type message..." invisible="message_type != 'text'"/>
+                                <field name="preview_url" invisible="message_type != 'text'"/>
+                                
+                                <group invisible="message_type != 'template'">
+                                    <field name="template_record_id" domain="[('status', '=', 'approved')]"/>
+                                    <field name="template_name" invisible="1"/>
+                                    <field name="template_language" invisible="1"/>
+                                </group>
+                                
+                                <field name="template_components" widget="json" invisible="message_type != 'template'" 
+                                    placeholder='[{"type":"body","parameters":[]}]'/>
+                                
+                                <div class="alert alert-info" invisible="message_type != 'template'" role="alert">
+                                    <strong>💡 Template Components:</strong> Pilih template → JSON terisi otomatis. Isi value parameter, jangan biarkan kosong.
+                                </div>
+                            </page>
+                            
+                            <page string="Media" invisible="message_type not in ('image','video','document','audio')">
+                                <group>
+                                    <field name="media_url" invisible="media_file"/>
+                                    <field name="media_file" invisible="media_url"/>
+                                    <field name="media_filename" invisible="not media_file"/>
+                                    <field name="media_caption"/>
+                                </group>
+                            </page>
+                            
+                            <page string="Location" invisible="message_type != 'location'">
+                                <group>
+                                    <field name="latitude"/>
+                                    <field name="longitude"/>
+                                    <field name="location_name"/>
+                                    <field name="location_address"/>
+                                </group>
+                            </page>
+                            
+                            <page string="Error Details" invisible="not error_message">
+                                <field name="error_message" readonly="1"/>
+                            </page>
+                        </notebook>
+                    
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. Search View: Filters & Grouping -->
+    <record id="view_ivowaba_message_search" model="ir.ui.view">
+        <field name="name">ivowaba.message.search</field>
+        <field name="model">ivowaba.message</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="wa_id"/>
+                <field name="body"/>
+                <field name="reference"/>
+                <field name="api_message_id"/>
+                
+                <separator/>
+                <filter string="Outbound" name="outbound" domain="[('direction', '=', 'outbound')]"/>
+                <filter string="Inbound" name="inbound" domain="[('direction', '=', 'inbound')]"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('status', '=', 'draft')]"/>
+                <filter string="Sent" name="sent" domain="[('status', '=', 'sent')]"/>
+                <filter string="Failed" name="failed" domain="[('status', '=', 'failed')]"/>
+                <separator/>
+                <filter string="Manual" name="origin_manual" domain="[('origin', '=', 'manual')]"/>
+                <filter string="Invoice" name="origin_invoice" domain="[('origin', '=', 'invoice')]"/>
+                <filter string="Scheduler" name="origin_scheduler" domain="[('origin', '=', 'scheduler')]"/>
+                <filter string="Chat" name="origin_chat" domain="[('origin', '=', 'chat')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Origin" name="group_origin" context="{'group_by': 'origin'}"/>
+                    <filter string="Direction" name="group_direction" context="{'group_by': 'direction'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Partner" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 4. Actions & Menus -->
+    <record id="action_ivowaba_message" model="ir.actions.act_window">
+        <field name="name">WhatsApp Messages</field>
+        <field name="res_model">ivowaba.message</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ivowaba_message_search"/>
+        <field name="context">{'search_default_outbound': 1}</field>
+    </record>
+
+    <menuitem id="menu_ivowaba_messages" name="Messages" 
+              parent="menu_ivowaba_root" action="action_ivowaba_message" sequence="10"/>
+</odoo>

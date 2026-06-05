@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View: Setup Wizard -->
+    <record id="view_depostee_setup_wizard_form" model="ir.ui.view">
+        <field name="name">depostee.setup.wizard.form</field>
+        <field name="model">depostee.setup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Depostee Quick Setup">
+                <sheet>
+                    <group invisible="step != 'welcome'">
+                        <p>Welcome to Depostee WhatsApp Integration. This wizard will guide you through API, Webhook, and Bot setup.</p>
+                    </group>
+                    <group invisible="step != 'api'">
+                        <field name="base_url"/>
+                        <field name="app_id"/>
+                        <field name="app_key" password="True"/>
+                    </group>
+                    <group invisible="step != 'webhook'">
+                        <field name="webhook_mode"/>
+                        <field name="webhook_base"/>
+                        <p class="text-muted" invisible="webhook_mode != 'local'">
+                            For local testing, ensure Depostee can reach this IP/Port. 
+                            For production, use a public domain with HTTPS.
+                        </p>
+                    </group>
+                    <group invisible="step != 'bot'">
+                        <field name="bot_phone"/>
+                        <field name="bot_name"/>
+                    </group>
+                    <group invisible="step != 'done'">
+                        <p class="text-success">
+                            ✅ Configuration saved. Proceed to <strong>Bots</strong> menu to Provision &amp; Scan QR.
+                        </p>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_next" string="Next / Finish" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ✅ ACTION DEFINITION: Ini yang sebelumnya missing! -->
+    <record id="action_depostee_setup_wizard" model="ir.actions.act_window">
+        <field name="name">Setup Wizard</field>
+        <field name="res_model">depostee.setup.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_view_types">form</field>
+    </record>
+</odoo>

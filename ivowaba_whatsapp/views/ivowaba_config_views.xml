@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ivowaba_config_form" model="ir.ui.view">
+        <field name="name">ivowaba.config.form</field>
+        <field name="model">ivowaba.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" string="Test Connection" type="object" class="btn-primary"/>
+                    <field name="connection_status" widget="badge" decoration-success="connection_status == 'connected'" decoration-danger="connection_status == 'error'"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="api_key" password="True"/>
+                            <field name="base_url"/>
+                            <field name="is_sandbox"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="webhook_url" widget="url" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info mt-3" role="alert"><strong>Setup Webhook:</strong> Copy URL di atas dan daftarkan di dashboard iVoWaba → Settings → Webhook</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_ivowaba_config_tree" model="ir.ui.view">
+        <field name="name">ivowaba.config.tree</field><field name="model">ivowaba.config</field>
+        <field name="arch" type="xml">
+            <list>
+              <field name="name"/>
+              <field name="base_url"/>
+              <field name="is_sandbox" widget="boolean_toggle"/>
+              <field name="connection_status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ivowaba_config" model="ir.actions.act_window">
+        <field name="name">WhatsApp Configuration</field>
+        <field name="res_model">ivowaba.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_ivowaba_root" name="WhatsApp" sequence="100" web_icon="ivowaba_whatsapp,static/description/icon.png"/>
+    <menuitem id="menu_ivowaba_config" name="Configuration" parent="menu_ivowaba_root" sequence="100"/>
+
+    <menuitem id="menu_ivowaba_config_wa" name="WhatsApp Configuration" parent="menu_ivowaba_config" action="action_ivowaba_config" sequence="10"/>
+</odoo>

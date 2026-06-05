@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ✅ List View untuk Configuration -->
+    <record id="view_depostee_config_list" model="ir.ui.view">
+        <field name="name">depostee.config.list</field>
+        <field name="model">depostee.config</field>
+        <field name="arch" type="xml">
+            <list string="Depostee Configurations" 
+                  decoration-success="state == 'active'" 
+                  decoration-warning="state == 'testing'" 
+                  decoration-danger="state == 'error'">
+                <field name="name"/>
+                <field name="base_url" widget="url"/>
+                <field name="app_id"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'active'" 
+                       decoration-warning="state == 'testing'" 
+                       decoration-danger="state == 'error'"/>
+                <field name="webhook_url" widget="url"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Configuration -->
+    <record id="view_depostee_config_form" model="ir.ui.view">
+        <field name="name">depostee.config.form</field>
+        <field name="model">depostee.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuration">
+                    <header>
+                        <button name="action_test_connection" string="Test Connection" type="object" class="oe_highlight"/>
+                        <button name="action_regenerate_hmac_key" string="Regenerate HMAC Key" type="object" class="btn-secondary" confirm="Regenerating HMAC key will break existing webhook signatures. Continue?"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,testing,active"/>
+                    </header>
+                <sheet>    
+                        <group>
+                            <group string="API Configuration">
+                                <field name="base_url" widget="url"/>
+                                <field name="app_id"/>
+                                <field name="app_key" password="True"/>
+                            </group>
+                            <group string="Webhook Configuration">
+                                <field name="webhook_mode"/>
+                                <field name="webhook_base" widget="url" placeholder="e.g., http://192.168.1.100:8183"/>
+                                <field name="webhook_url" widget="url" readonly="1"/>
+                            </group>
+                        </group>
+                        <group string="Security &amp; Performance">
+                            <field name="hmac_secret_key" password="True" readonly="0"/>
+                            <field name="default_rate_limit"/>
+                        </group>
+                    
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ✅ Action: view_mode pakai list,form -->
+    <record id="action_depostee_config" model="ir.actions.act_window">
+        <field name="name">Configuration</field>
+        <field name="res_model">depostee.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_depostee_config_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Depostee configuration</p>
+            <p>Set up API credentials and webhook endpoints to connect Odoo with Depostee Engine.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_depostee_template_list" model="ir.ui.view">
+        <field name="name">depostee.template.list</field>
+        <field name="model">depostee.template</field>
+        <field name="arch" type="xml">
+            <list string="WhatsApp Templates">
+                <field name="name"/>
+                <field name="model"/>
+                <field name="bot_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_depostee_template_form" model="ir.ui.view">
+        <field name="name">depostee.template.form</field>
+        <field name="model">depostee.template</field>
+        <field name="arch" type="xml">
+            <form string="Template Configuration">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="model_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="bot_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <separator string="Message Template"/>
+                    <field name="template_body" nolabel="1" placeholder="Gunakan {field_name} untuk mapping dinamis. Contoh: Halo {partner_id.name}, invoice {name} sebesar {amount_total} telah jatuh tempo."/>
+                    <div class="alert alert-info mt-3" role="alert">
+                        <strong>Tips Mapping:</strong><br/>
+                        • Field biasa: <code>{name}</code>, <code>{amount_total}</code><br/>
+                        • Relational: <code>{partner_id.name}</code>, <code>{user_id.login}</code><br/>
+                        • Format angka/tanggal otomatis sesuai setting Odoo.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_depostee_template" model="ir.actions.act_window">
+        <field name="name">Templates</field>
+        <field name="res_model">depostee.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,1 @@
+from . import ivowaba_webhook_controller

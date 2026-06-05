@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_depostee_root" name="Depostee WA" sequence="50"/>
+    <menuitem id="menu_depostee_dashboard" name="Dashboard" parent="menu_depostee_root" action="action_depostee_dashboard" sequence="10"/>
+    <menuitem id="menu_depostee_config" name="Configuration" parent="menu_depostee_root" action="action_depostee_config" sequence="20"/>
+    <menuitem id="menu_depostee_bots" name="Bots" parent="menu_depostee_root" action="action_depostee_bot" sequence="30"/>
+    <menuitem id="menu_depostee_messages" name="Messages" parent="menu_depostee_root" action="action_depostee_message" sequence="40"/>
+    <menuitem id="menu_depostee_templates" name="Templates" parent="menu_depostee_root" action="action_depostee_template" sequence="50"/>
+</odoo>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Tree View: Conversation List -->
+    <record id="view_conversation_tree" model="ir.ui.view">
+        <field name="name">ivowaba.conversation.tree</field>
+        <field name="model">ivowaba.conversation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id"/>
+                <field name="wa_id"/>
+                <field name="last_message"/>
+                <field name="last_message_date"/>
+                <field name="unread_count"/>
+                <field name="message_count"/>
+                <field name="conversation_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. Form View: WhatsApp Chat Interface -->
+    <record id="view_conversation_form_chat" model="ir.ui.view">
+        <field name="name">ivowaba.conversation.form.chat</field>
+        <field name="model">ivowaba.conversation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_read" string="Mark All Read" type="object" class="btn-secondary" icon="fa-check"/>
+                    <button name="action_close_conversation" string="Close" type="object" class="btn-secondary" invisible="conversation_state != 'open'"/>
+                    <button name="action_reopen_conversation" string="Reopen" type="object" class="btn-secondary" invisible="conversation_state != 'closed'"/>
+                    <field name="conversation_state" widget="statusbar" statusbar_visible="open,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_chat" type="object" class="oe_stat_button" icon="fa-comments">
+                            <field name="message_count" widget="statinfo" string="Messages"/>
+                        </button>
+                        <button name="action_mark_read" type="object" class="oe_stat_button" icon="fa-check-circle" invisible="unread_count == 0">
+                            <field name="unread_count" widget="statinfo" string="Unread"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="wa_id"/>
+                            <field name="config_id"/>
+                        </group>
+                        <group>
+                            <field name="is_blocked" widget="boolean_toggle"/>
+                            <field name="is_active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Chat">
+                            <field name="message_ids" nolabel="1" mode="kanban">
+                                <kanban class="o_whatsapp_chat_kanban" records_draggable="false">
+                                    <templates>
+                                        <t t-name="kanban-box">
+                                            <div class="oe_kanban_global_click o_whatsapp_message" 
+                                                 t-attf-class="#{record.direction.raw_value == 'outbound' ? 'outbound' : 'inbound'}">
+                                                <div class="message_text">
+                                                    <t t-if="record.message_type.raw_value == 'text'">
+                                                        <t t-esc="record.body.value"/>
+                                                    </t>
+                                                    <t t-elif="record.message_type.raw_value == 'template'">
+                                                        <div class="template_message">
+                                                             <t t-esc="record.template_name.value"/><br/>
+                                                            <t t-esc="record.body.value"/>
+                                                        </div>
+                                                    </t>
+                                                    <t t-elif="record.message_type.raw_value in ['image','video','document','audio']">
+                                                        <div class="media_message">
+                                                            📎 <t t-esc="record.message_type.raw_value"/>
+                                                            <t t-if="record.media_caption.value"><br/><em><t t-esc="record.media_caption.value"/></em></t>
+                                                        </div>
+                                                    </t>
+                                                    <t t-elif="record.message_type.raw_value == 'location'">
+                                                         <t t-esc="record.location_name.value or record.location_address.value or 'Location'"/>
+                                                    </t>
+                                                </div>
+                                                <div class="message_meta">
+                                                    <t t-if="record.direction.raw_value == 'outbound'">
+                                                        <span t-attf-class="o_message_status_#{record.status.raw_value}">
+                                                            <t t-if="record.status.raw_value == 'sent'">✓</t>
+                                                            <t t-elif="record.status.raw_value == 'delivered'">✓✓</t>
+                                                            <t t-elif="record.status.raw_value == 'read'">✓✓</t>
+                                                            <t t-elif="record.status.raw_value == 'failed'">⚠️</t>
+                                                        </span>
+                                                    </t>
+                                                    <span><t t-esc="record.create_date.value"/></span>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="o_whatsapp_input_area" invisible="conversation_state == 'closed'">
+                    <textarea id="whatsapp_message_input" placeholder="Type a message..." rows="1"/>
+                    <button class="btn-send" name="action_quick_send_text" type="object">
+                        <i class="fa fa-send"/>
+                    </button>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. Actions & Menus -->
+    <record id="action_conversation" model="ir.actions.act_window">
+        <field name="name">WhatsApp Conversations</field>
+        <field name="res_model">ivowaba.conversation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_conversations" name="Conversations" 
+              parent="menu_ivowaba_root" action="action_conversation" sequence="5"/>
+</odoo>

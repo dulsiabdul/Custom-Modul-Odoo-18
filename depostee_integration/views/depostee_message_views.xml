@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ✅ List View (bukan tree) untuk Odoo 18 -->
+    <record id="view_depostee_message_list" model="ir.ui.view">
+        <field name="name">depostee.message.list</field>
+        <field name="model">depostee.message</field>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <list string="Depostee Messages" default_order="create_date desc" decoration-info="direction == 'inbound'" decoration-muted="direction == 'outbound'">
+                <field name="create_date"/>
+                <field name="bot_id"/>
+                <field name="direction"/>
+                <field name="phone"/>
+                <field name="partner_id"/>
+                <field name="content" optional="hide"/>
+                <field name="status" widget="badge" 
+                       decoration-success="status == 'delivered' or status == 'read'" 
+                       decoration-warning="status == 'queued' or status == 'sent'" 
+                       decoration-danger="status == 'error'"/>
+                <field name="depostee_msg_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Messages (Read-Only) -->
+    <record id="view_depostee_message_form" model="ir.ui.view">
+        <field name="name">depostee.message.form</field>
+        <field name="model">depostee.message</field>
+        <field name="arch" type="xml">
+            <form string="Message Details" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group string="Message Info">
+                            <field name="depostee_msg_id"/>
+                            <field name="direction"/>
+                            <field name="status" widget="badge"/>
+                            <field name="phone"/>
+                            <field name="partner_id"/>
+                            <field name="bot_id"/>
+                        </group>
+                        <group string="Timestamps">
+                            <field name="create_date"/>
+                            <field name="sent_at" invisible="not sent_at"/>
+                            <field name="delivered_at" invisible="not delivered_at"/>
+                            <field name="read_at" invisible="not read_at"/>
+                        </group>
+                    </group>
+                    <group string="Content">
+                        <field name="content" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Error Details" invisible="status != 'error'">
+                        <field name="error_reason" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View: Messages -->
+    <record id="view_depostee_message_search" model="ir.ui.view">
+        <field name="name">depostee.message.search</field>
+        <field name="model">depostee.message</field>
+        <field name="arch" type="xml">
+            <search string="Search Messages">
+                <field name="phone"/>
+                <field name="partner_id"/>
+                <field name="content"/>
+                <field name="depostee_msg_id"/>
+                <filter name="inbound" string="Inbound" domain="[('direction', '=', 'inbound')]"/>
+                <filter name="outbound" string="Outbound" domain="[('direction', '=', 'outbound')]"/>
+                <filter name="errors" string="Errors" domain="[('status', '=', 'error')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_direction" string="Direction" context="{'group_by': 'direction'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ✅ Action: view_mode pakai list,form (bukan tree,form) -->
+    <record id="action_depostee_message" model="ir.actions.act_window">
+        <field name="name">Messages</field>
+        <field name="res_model">depostee.message</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_depostee_message_list"/>
+        <field name="search_view_id" ref="view_depostee_message_search"/>
+        <field name="context">{'search_default_inbound': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No messages yet</p>
+            <p>Messages sent and received via Depostee WhatsApp bots will appear here.</p>
+        </field>
+    </record>
+</odoo>

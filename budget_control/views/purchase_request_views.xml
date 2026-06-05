@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="isp_purchase_request_form_budget_control" model="ir.ui.view">
+        <field name="name">purchase.request.form.isp.budget.control</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']/list/field[@name='estimated_cost']" position="after">
+                <field name="isp_expense_account_id" string="COA" optional="show"/>
+                <field name="isp_budget_line_id" optional="show"/>
+                <field name="isp_budget_available_amount" optional="show"/>
+                <field name="isp_budget_exceeded" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']" position="after">
+                <group string="Budget Information" colspan="4">
+                    <field name="isp_budget_total_amount" readonly="1"/>
+                    <field name="isp_budget_available_amount" readonly="1"/>
+                    <field name="isp_budget_exceeded" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_ivowaba" model="ir.ui.view">
+        <field name="name">res.partner.form.ivowaba</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(ivowaba_whatsapp.action_ivowaba_send_message_wizard)d" 
+                        type="action" 
+                        class="oe_stat_button" 
+                        icon="fa-whatsapp" 
+                        string="Send WA" 
+                        groups="base.group_user"
+                        invisible="not mobile and not phone"
+                        context="{'default_partner_id': id, 'default_wa_id': mobile or phone}"/>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

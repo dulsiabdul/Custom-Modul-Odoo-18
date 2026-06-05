@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_notification_rule_tree" model="ir.ui.view">
+        <field name="name">ivowaba.notification.rule.tree</field>
+        <field name="model">ivowaba.notification.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="notification_type" widget="badge" 
+                        decoration-info="notification_type == 'reminder'"
+                        decoration-warning="notification_type == 'block_isolir'"/>
+                <field name="company_id"/>
+                <field name="trigger_type"/>
+                <field name="days_offset"/>
+                <field name="template_id"/>
+                <field name="last_run"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_notification_rule_form" model="ir.ui.view">
+        <field name="name">ivowaba.notification.rule.form</field>
+        <field name="model">ivowaba.notification.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_process_notifications" string="🔄 Run Now" type="object" class="btn-primary"/>
+                    <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="notification_type" widget="radio"/>
+                            <field name="company_id"/>
+                            <field name="template_id"/>
+                        </group>
+                        <group>
+                            <field name="trigger_type"/>
+                            <field name="target_document"/>
+                            <field name="days_offset" invisible="trigger_type == 'paid'"/>
+                            <field name="last_run" readonly="1"/>
+                            <field name="sales_team_ids" widget="many2many_tags"  
+                                    placeholder="Kosongkan = Semua Tim"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="trigger_type != 'paid'">
+                        <strong>️ Mode Invoice Paid:</strong> Notifikasi akan terkirim otomatis saat status invoice berubah menjadi <strong>Lunas (Paid)</strong>. 
+                        Sistem akan otomatis memfilter berdasarkan Sales Team yang dipilih &amp; mencegah pengiriman duplikat.
+                    </div>
+                    <notebook>
+                        <page string="Execution Log">
+                            <field name="sent_notification_ids" readonly="1">
+                                <list>
+                                    <field name="invoice_id"/>
+                                    <field name="sent_date"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action & Menu -->
+    <record id="action_notification_rule" model="ir.actions.act_window">
+        <field name="name">Notification Rules</field>
+        <field name="res_model">ivowaba.notification.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_notification_rules" name="Notification Rules" 
+              parent="menu_ivowaba_config" action="action_notification_rule" sequence="20"/>
+</odoo>

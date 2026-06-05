@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_depostee_config_user,depostee.config.user,model_depostee_config,base.group_user,1,0,0,0
+access_depostee_config_manager,depostee.config.manager,model_depostee_config,base.group_system,1,1,1,1
+access_depostee_bot_user,depostee.bot.user,model_depostee_bot,base.group_user,1,0,0,0
+access_depostee_bot_manager,depostee.bot.manager,model_depostee_bot,base.group_system,1,1,1,1
+access_depostee_message_user,depostee.message.user,model_depostee_message,base.group_user,1,0,0,0
+access_depostee_message_manager,depostee.message.manager,model_depostee_message,base.group_system,1,1,1,1
+access_depostee_setup_wizard,depostee.setup.wizard,model_depostee_setup_wizard,base.group_user,1,1,1,1
+access_depostee_template_user,depostee.template.user,model_depostee_template,base.group_user,1,0,0,0
+access_depostee_template_manager,depostee.template.manager,model_depostee_template,base.group_system,1,1,1,1
+access_depostee_wizard_send_wa,depostee.wizard.send.wa,model_depostee_wizard_send_wa,base.group_user,1,1,1,1

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard View: Read-Only Overview -->
+    <record id="view_depostee_dashboard" model="ir.ui.view">
+        <field name="name">depostee.dashboard</field>
+        <field name="model">depostee.config</field>
+        <field name="arch" type="xml">
+            <form string="Depostee Dashboard" create="false" delete="false" edit="false">
+                <!-- Header dengan tombol aksi -->
+                <header>
+                    <button name="action_test_connection" string="Test Connection" type="object" class="oe_highlight"/>
+                    <!-- ✅ Wizard button dihapus sementara untuk hindari error -->
+                    <button name="%(action_depostee_config)d" string="Edit Configuration" type="action" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,testing,active" readonly="1"/>
+                </header>
+                
+                <sheet>
+                    <!-- Stat Buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_depostee_bot)d" type="action" class="oe_stat_button" icon="fa-robot">
+                            <field name="active_bot_count" widget="statinfo" string="Active Bots"/>
+                        </button>
+                        <button name="%(action_depostee_message)d" type="action" class="oe_stat_button" icon="fa-comments">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">View Messages</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <group>
+                        <group string="System Status">
+                            <field name="base_url" readonly="0"/>
+                            <field name="webhook_url" widget="url" readonly="0"/>
+                        </group>
+                    </group>
+                    
+                    <separator string="Integration Overview"/>
+                    <div class="alert alert-info" role="alert" style="margin-bottom: 0;">
+                        <p><strong>Depostee WhatsApp Integration</strong> is ready. 
+                        Ensure at least one bot is <strong>Provisioned</strong> and <strong>Authenticated</strong> to start routing messages to Discuss.</p>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: Dashboard -->
+    <record id="action_depostee_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">depostee.config</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_depostee_dashboard"/>
+        <field name="limit">1</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

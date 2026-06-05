@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Auto Check Bot Status - Odoo 18 Enterprise Safe -->
+    <record id="ir_cron_check_bot_status" model="ir.cron">
+        <field name="name">Depostee: Auto Check Bot Status</field>
+        <field name="model_id" ref="model_depostee_bot"/>
+        <field name="state">code</field>
+        <field name="code">model.search([('enabled','=',True)]).action_check_status()</field>
+        <field name="interval_number">2</field>
+        <field name="interval_type">hours</field>
+        <!-- ✅ Hapus eval & nextcall - biarkan Odoo set default otomatis -->
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

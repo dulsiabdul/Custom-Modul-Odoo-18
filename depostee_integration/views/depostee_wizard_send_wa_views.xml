@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_depostee_wizard_send_wa_form" model="ir.ui.view">
+        <field name="name">depostee.wizard.send.wa.form</field>
+        <field name="model">depostee.wizard.send.wa</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp">
+                <group>
+                    <group>
+                        <field name="res_model" invisible="1"/>
+                        <field name="res_id" invisible="1"/>
+                        <field name="template_id" options="{'no_create': True}"/>
+                        <field name="bot_id" placeholder="Pilih Nomor Pengirim" options="{'no_create': True}"/>
+                        <field name="phone_to"/>
+                    </group>
+                </group>
+                <separator string="Preview"/>
+                <field name="message_preview" nolabel="1" class="oe_inline" readonly="1" style="min-height: 100px; background: #f8f9fa;"/>
+                <footer>
+                    <button name="action_send" string="📤 Send Now" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
