@@ -36,11 +36,34 @@
                             <field name="status"/>
                             <field name="param_count"/>
                             <field name="template_id" readonly="1"/>
+                            <field name="external_template_id" readonly="1"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Body">
-                            <field name="body" readonly="1"/>
+                        <page string="Structure">
+                            <group>
+                                <field name="header" readonly="1"/>
+                                <field name="body" readonly="1"/>
+                                <field name="footer" readonly="1"/>
+                                <field name="buttons" readonly="1" widget="ace" options="{'mode': 'json'}"/>
+                            </group>
+                        </page>
+                        <page string="Components From IVOWBA">
+                            <field name="component_ids" readonly="1">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="component_type"/>
+                                    <field name="format"/>
+                                    <field name="param_count"/>
+                                    <field name="text"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Raw JSON">
+                            <group>
+                                <field name="components_json" readonly="1" widget="ace" options="{'mode': 'json'}"/>
+                                <field name="raw_json" readonly="1" widget="ace" options="{'mode': 'json'}"/>
+                            </group>
                         </page>
                         <page string="Field Mapping">
                             <div class="alert alert-info" role="alert">

@@ -10,11 +10,12 @@
         - Mengirim pesan teks, template, media, lokasi, dan kontak
         - Menerima pesan masuk via webhook
         - Manajemen template pesan WhatsApp
-        - Validasi kontak WhatsApp
+        - Validasi kontak WhatsApp (deprecated di IVOWBA; hanya legacy)
         - Tracking status pesan (sent, delivered, read, failed)
+        - Conversion API /api/v1/events
     """,
     'author': 'dulsiabdul',
-    'website': 'https://github.com/dulsiabdul',
+    'website': 'https://gitlab.com/dulsiabdul',
     'license': 'OPL-1',
     'depends': [
         'base',
@@ -37,6 +38,7 @@
         'views/ivowaba_message_views.xml',
         'views/ivowaba_contact_views.xml',
         'views/ivowaba_broadcast_views.xml',
+        'views/ivowaba_conversion_event_views.xml',
         'views/res_partner_inherit.xml',
         'views/account_move_inherit.xml',
         'views/res_company_view.xml',

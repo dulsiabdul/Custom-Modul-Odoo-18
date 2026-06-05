@@ -1,4 +1,5 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 class IvowabaBroadcast(models.Model):
     _name = 'ivowaba.broadcast'
@@ -42,11 +43,23 @@ class IvowabaBroadcast(models.Model):
                 # 🔥 LOG DEBUG
                 _logger = self.env['ir.logging']
                 
-                self.env['ivowaba.message'].create({
+                # Broadcast harus tetap membawa partner_id.
+                # Tanpa partner_id, compute conversation akan membuat
+                # ivowaba.conversation dengan partner_id=False, sementara
+                # field Contact pada conversation bersifat required.
+                msg = self.env['ivowaba.message'].create({
                     'config_id': contact.config_id.id,
+                    'partner_id': contact.partner_id.id,
                     'wa_id': contact.wa_id,
                     'message_type': 'template',
                     'template_record_id': rec.template_id.id,
-                }).action_send()
+                    'template_components': rec.template_id._prepare_default_components(contact.partner_id)
+                        if hasattr(rec.template_id, '_prepare_default_components') else False,
+                    'direction': 'outbound',
+                    'status': 'draft',
+                    'origin': 'scheduler',
+                    'reference': f"Broadcast: {rec.name} | Contact: {contact.partner_id.display_name}",
+                })
+                msg.action_send()
 
             rec.state = 'sent'

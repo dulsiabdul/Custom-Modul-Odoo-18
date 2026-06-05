@@ -50,7 +50,7 @@ class IvowabaMessage(models.Model):
     ], default='draft', tracking=True)
     
     api_message_id = fields.Char('API Message ID', readonly=True)
-    conversation_id = fields.Char('Conversation ID', readonly=True)
+    api_conversation_id = fields.Char('API Conversation ID', readonly=True)
     pricing_category = fields.Char('Pricing Category', readonly=True)
     error_message = fields.Text('Error Message', readonly=True)
     
@@ -77,21 +77,47 @@ class IvowabaMessage(models.Model):
     
     @api.depends('wa_id', 'config_id', 'partner_id')
     def _compute_conversation(self):
-        """Auto-assign conversation berdasarkan wa_id + config"""
+        """Auto-assign conversation berdasarkan wa_id + config.
+
+        Penting: ivowaba.conversation.partner_id bersifat required.
+        Jadi jangan create conversation jika partner belum diketahui.
+        Fallback: cari partner dari ivowaba.contact berdasarkan wa_id + config.
+        """
         Conversation = self.env['ivowaba.conversation']
+        Contact = self.env['ivowaba.contact']
+
         for rec in self:
-            if not rec.conversation_id and rec.wa_id and rec.config_id:
-                conv = Conversation.search([
-                    ('wa_id', '=', rec.wa_id),
-                    ('config_id', '=', rec.config_id.id)
-                ], limit=1)
-                if not conv:
-                    conv = Conversation.create({
-                        'config_id': rec.config_id.id,
-                        'partner_id': rec.partner_id.id if rec.partner_id else False,
-                        'wa_id': rec.wa_id,
-                    })
-                rec.conversation_id = conv
+            if rec.conversation_id or not rec.wa_id or not rec.config_id:
+                continue
+
+            conv = Conversation.search([
+                ('wa_id', '=', rec.wa_id),
+                ('config_id', '=', rec.config_id.id)
+            ], limit=1)
+
+            if not conv:
+                partner = rec.partner_id
+                if not partner:
+                    contact = Contact.search([
+                        ('wa_id', '=', rec.wa_id),
+                        ('config_id', '=', rec.config_id.id),
+                        ('partner_id', '!=', False),
+                    ], limit=1)
+                    partner = contact.partner_id
+
+                # Jika masih tidak ada partner, jangan paksa create conversation.
+                # Ini mencegah error mandatory field Contact (partner_id).
+                if not partner:
+                    rec.conversation_id = False
+                    continue
+
+                conv = Conversation.create({
+                    'config_id': rec.config_id.id,
+                    'partner_id': partner.id,
+                    'wa_id': rec.wa_id,
+                })
+
+            rec.conversation_id = conv
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -168,10 +194,12 @@ class IvowabaMessage(models.Model):
                 )
 
             elif self.message_type in ['image', 'video', 'document', 'audio']:
+                # IVOWBA send-media-message membutuhkan public URL pada field 'link'.
+                # Binary upload langsung tidak sesuai dokumentasi endpoint ini.
+                if self.media_file and not self.media_url:
+                    raise UserError(_('Media File binary tidak bisa langsung dikirim ke IVOWBA. Isi Media URL dengan public URL file.'))
                 result = api.send_media(config, self.wa_id, self.message_type,
-                                      link=self.media_url if not self.media_file else None,
-                                      file_data=self.media_file if self.media_file else None, 
-                                      filename=self.media_filename, caption=self.media_caption)
+                                      link=self.media_url, caption=self.media_caption)
                                       
             elif self.message_type == 'location':
                 result = api.send_location(config, self.wa_id, self.latitude, self.longitude,
@@ -179,11 +207,22 @@ class IvowabaMessage(models.Model):
             elif self.message_type == 'contact':
                 result = api.send_contact_msg(config, self.wa_id, self.contact_vcard)
             elif self.message_type == 'interactive_button':
-                result = api.send_reply_button(config, self.wa_id, self.body, self.interactive_buttons)
+                btn_data = self.interactive_buttons or []
+                # Support JSON object: {"header":..., "body":..., "footer":..., "buttons":[...]}
+                if isinstance(btn_data, dict):
+                    result = api.send_reply_button(
+                        config, self.wa_id,
+                        btn_data.get('body') or self.body,
+                        btn_data.get('buttons') or [],
+                        header=btn_data.get('header'),
+                        footer=btn_data.get('footer')
+                    )
+                else:
+                    result = api.send_reply_button(config, self.wa_id, self.body, btn_data)
             elif self.message_type == 'interactive_list':
                 ld = self.interactive_list_data or {}
-                result = api.send_list_msg(config, self.wa_id, ld.get('header',''), ld.get('body',''),
-                                         ld.get('footer',''), ld.get('button_text',''), ld.get('sections',[]))
+                result = api.send_list_msg(config, self.wa_id, ld.get('header'), ld.get('body') or self.body,
+                                         ld.get('footer'), ld.get('button_text') or 'Pilih', ld.get('sections',[]))
             else:
                 raise UserError(_('Unsupported message type'))
 

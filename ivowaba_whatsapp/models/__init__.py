@@ -11,3 +11,5 @@ from . import ivowaba_template_mapping
 from . import ivowaba_notification_rule
 from . import ivowaba_sent_notification
 from . import ivowaba_conversation
+from . import ivowaba_conversion_event
+from . import ivowaba_template_api_compliant

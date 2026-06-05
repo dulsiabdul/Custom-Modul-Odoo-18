@@ -18,3 +18,6 @@ access_ivowaba_ivowaba_sent_notification_user,ivowaba.sent.notification user,mod
 access_ivowaba_ivowaba_sent_notification_manager,ivowaba.sent.notification manager,model_ivowaba_sent_notification,base.group_system,1,1,1,1
 access_ivowaba_conversation_manager,ivowaba.conversation manager,model_ivowaba_conversation,base.group_system,1,1,1,1
 access_ivowaba_conversation_tag_manager,ivowaba.conversation.tag manager,model_ivowaba_conversation_tag,base.group_system,1,1,1,1
+access_ivowaba_conversion_event_user,ivowaba.conversion.event user,model_ivowaba_conversion_event,base.group_user,1,1,1,0
+access_ivowaba_conversion_event_manager,ivowaba.conversion.event manager,model_ivowaba_conversion_event,base.group_system,1,1,1,1
+access_ivowaba_template_component_user,ivowaba.template.component user,model_ivowaba_template_component,base.group_user,1,1,1,1

@@ -1,4 +1,4 @@
-from odoo import models, api
+from odoo import models, api, fields
 import json
 import logging
 from datetime import datetime
@@ -207,7 +207,7 @@ class IvowabaWebhook(models.Model):
                 msg.update_status_from_webhook(s)
 
                 if s.get('conversation'):
-                    msg.conversation_id = s['conversation'].get('id')
+                    msg.api_conversation_id = s['conversation'].get('id')
 
                 if s.get('pricing'):
                     msg.pricing_category = s['pricing'].get('category')
